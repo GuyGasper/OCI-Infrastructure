@@ -253,6 +253,39 @@ The optional secret supports the transition; database-dependent API images must
 validate configuration at startup and use the PostgreSQL JDBC driver. Application
 code and schema migrations are maintained in the application repository.
 
+## Plaid Sandbox on the Personal OS deployment
+
+The API reads `budget-plaid-credentials` in the `personal-os` namespace. Its six
+key references are optional, so the app runs with budgeting disabled before
+credentials are installed. Both the infrastructure manifest and the normal
+application image promotion install these references without reading Secret
+values. The frontend and Strava worker receive no budgeting credentials.
+
+Deploy the budgeting API release before enabling it. From this repository,
+select the administrator kubeconfig and context. Load your Plaid **Sandbox**
+client ID and secret into `PLAID_CLIENT_ID` and `PLAID_SECRET` in the current
+shell. Generate a new owner token and encryption key once for initial setup.
+
+```bash
+export BUDGET_API_TOKEN="$(openssl rand -hex 32)"
+export BUDGET_TOKEN_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+python3 scripts/install-plaid-sandbox-secret.py \
+  --kubeconfig "$KUBECONFIG" --context "$KUBE_CONTEXT"
+kubectl --kubeconfig "$KUBECONFIG" --context "$KUBE_CONTEXT" -n personal-os \
+  rollout restart deployment/personal-os-api
+kubectl --kubeconfig "$KUBECONFIG" --context "$KUBE_CONTEXT" -n personal-os \
+  rollout status deployment/personal-os-api --timeout=300s
+```
+
+The installer creates the Secret with `BUDGET_ENABLED=true` and
+`PLAID_ENVIRONMENT=sandbox`. It refuses to replace an existing Secret, which
+protects its token, encryption key, and environment. Retain the key for as long
+as the stored Plaid connections are needed. Keep the owner token in the shell or
+secret manager for the smoke check. To disable budgeting, set the Secret's
+`BUDGET_ENABLED` key to `false` and restart the API. Sandbox records are stored
+under the Sandbox environment and remain separate when production Plaid is
+configured later. See the [application smoke check](../../Personal-OS/README.md#deployed-sandbox-smoke-check).
+
 ## Optional hourly Strava sync
 
 `kubernetes/personal-os/strava-sync.yaml` defines a suspended hourly CronJob
