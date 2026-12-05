@@ -10,6 +10,7 @@ on:
       - "kubernetes/**"
       - "scripts/render-*.py"
       - "scripts/install-plaid-sandbox-secret.py"
+      - "scripts/test-install-plaid-sandbox-secret.py"
       - "scripts/*postgres*"
       - "environments/shared/postgres/**"
       - ".github/workflows/terraform-*.yml"
@@ -23,6 +24,7 @@ on:
       - "kubernetes/**"
       - "scripts/render-*.py"
       - "scripts/install-plaid-sandbox-secret.py"
+      - "scripts/test-install-plaid-sandbox-secret.py"
       - "scripts/*postgres*"
       - "environments/shared/postgres/**"
       - ".github/workflows/terraform-*.yml"
@@ -96,4 +98,5 @@ jobs:
           "$tools_dir/kubectl" kustomize kubernetes/sg-wedding > "$RUNNER_TEMP/sg-wedding-base.yaml"
           python3 scripts/render-personal-os.py --help
           python3 scripts/install-plaid-sandbox-secret.py --help
+          python3 scripts/test-install-plaid-sandbox-secret.py
           python3 scripts/render-sg-wedding.py --help

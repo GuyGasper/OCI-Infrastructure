@@ -277,11 +277,13 @@ kubectl --kubeconfig "$KUBECONFIG" --context "$KUBE_CONTEXT" -n personal-os \
   rollout status deployment/personal-os-api --timeout=300s
 ```
 
-The installer creates the Secret with `BUDGET_ENABLED=true` and
-`PLAID_ENVIRONMENT=sandbox`. It refuses to replace an existing Secret, which
-protects its token, encryption key, and environment. Retain the key for as long
-as the stored Plaid connections are needed. Keep the owner token in the shell or
-secret manager for the smoke check. To disable budgeting, set the Secret's
+The installer validates the Plaid credentials before creating the Secret with
+`BUDGET_ENABLED=true` and `PLAID_ENVIRONMENT=sandbox`. For an existing Sandbox
+Secret, correct the two Plaid credentials in your shell and run the installer
+with `--update-plaid-keys`, then restart the API. This changes only the Plaid
+client ID and secret. Retain the encryption key for as long as stored Plaid
+connections are needed. Keep the owner token in the shell or secret manager for
+the smoke check. To disable budgeting, set the Secret's
 `BUDGET_ENABLED` key to `false` and restart the API. Sandbox records are stored
 under the Sandbox environment and remain separate when production Plaid is
 configured later. See the [application smoke check](../../Personal-OS/README.md#deployed-sandbox-smoke-check).
