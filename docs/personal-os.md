@@ -291,9 +291,9 @@ configured later. See the [application smoke check](../../Personal-OS/README.md#
 ### Plaid OAuth return
 
 Register `https://personal-os.tech/budgeting/plaid/callback` in the Plaid
-Dashboard before setting the redirect in Kubernetes. Use that hostname for
-Budgeting so the browser session can resume Link when Plaid returns. The base
-Nginx configuration serves this route without logging the OAuth query string.
+Dashboard before setting the redirect in Kubernetes. Nginx forwards `www`
+Budgeting URLs to `personal-os.tech` so the owner session and Plaid return use
+the same hostname. The return route does not log the OAuth query string.
 The app's image promotion wires the new Secret key reference, while applying
 the infrastructure manifests updates the Nginx configuration.
 
