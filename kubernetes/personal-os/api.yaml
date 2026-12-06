@@ -92,6 +92,12 @@ spec:
                   name: budget-plaid-credentials
                   key: PLAID_ENVIRONMENT
                   optional: true
+            - name: PLAID_REDIRECT_URI
+              valueFrom:
+                secretKeyRef:
+                  name: budget-plaid-credentials
+                  key: PLAID_REDIRECT_URI
+                  optional: true
           envFrom:
             - secretRef:
                 name: database-credentials

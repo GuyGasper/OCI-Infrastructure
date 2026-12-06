@@ -255,7 +255,7 @@ code and schema migrations are maintained in the application repository.
 
 ## Plaid Sandbox on the Personal OS deployment
 
-The API reads `budget-plaid-credentials` in the `personal-os` namespace. Its six
+The API reads `budget-plaid-credentials` in the `personal-os` namespace. Its
 key references are optional, so the app runs with budgeting disabled before
 credentials are installed. Both the infrastructure manifest and the normal
 application image promotion install these references without reading Secret
@@ -287,6 +287,30 @@ the smoke check. To disable budgeting, set the Secret's
 `BUDGET_ENABLED` key to `false` and restart the API. Sandbox records are stored
 under the Sandbox environment and remain separate when production Plaid is
 configured later. See the [application smoke check](../../Personal-OS/README.md#deployed-sandbox-smoke-check).
+
+### Plaid OAuth return
+
+Register `https://personal-os.tech/budgeting/plaid/callback` in the Plaid
+Dashboard before setting the redirect in Kubernetes. Use that hostname for
+Budgeting so the browser session can resume Link when Plaid returns. The base
+Nginx configuration serves this route without logging the OAuth query string.
+The app's image promotion wires the new Secret key reference, while applying
+the infrastructure manifests updates the Nginx configuration.
+
+After deploying the code and while `PLAID_ENVIRONMENT` is still `sandbox`, set
+the non-secret redirect URL without replacing the other Secret keys:
+
+```bash
+kubectl --kubeconfig "$KUBECONFIG" --context "$KUBE_CONTEXT" -n personal-os \
+  patch secret budget-plaid-credentials --type merge \
+  -p '{"stringData":{"PLAID_REDIRECT_URI":"https://personal-os.tech/budgeting/plaid/callback"}}'
+kubectl --kubeconfig "$KUBECONFIG" --context "$KUBE_CONTEXT" -n personal-os \
+  rollout restart deployment/personal-os-api
+kubectl --kubeconfig "$KUBECONFIG" --context "$KUBE_CONTEXT" -n personal-os \
+  rollout status deployment/personal-os-api --timeout=300s
+```
+
+Then [verify browser Link in Sandbox](../../Personal-OS/README.md#verify-browser-link-before-connecting-a-live-bank).
 
 ## Optional hourly Strava sync
 
